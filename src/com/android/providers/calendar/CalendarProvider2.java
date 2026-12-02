@@ -433,6 +433,11 @@ public class CalendarProvider2 extends SQLiteContentProvider implements OnAccoun
         ALLOWED_IN_EXCEPTION.add(Events.CUSTOM_APP_PACKAGE);
         ALLOWED_IN_EXCEPTION.add(Events.CUSTOM_APP_URI);
         ALLOWED_IN_EXCEPTION.add(Events.UID_2445);
+        ALLOWED_IN_EXCEPTION.add("last_modified");
+        ALLOWED_IN_EXCEPTION.add("relation_app");
+        ALLOWED_IN_EXCEPTION.add("relation_id");
+        ALLOWED_IN_EXCEPTION.add("star_status");
+        ALLOWED_IN_EXCEPTION.add("clear_rule");
         // deleted, original_id, alerts
     }
 
@@ -1206,6 +1211,9 @@ public class CalendarProvider2 extends SQLiteContentProvider implements OnAccoun
                 qb.setTables(Tables.EXTENDED_PROPERTIES);
                 selectionArgs = insertSelectionArg(selectionArgs, uri.getPathSegments().get(1));
                 qb.appendWhere(SQL_WHERE_EXTENDED_PROPERTIES_ID);
+                break;
+            case CALENDAR_META_DATA:
+                qb.setTables(Tables.CALENDAR_META_DATA);
                 break;
             case PROVIDER_PROPERTIES:
                 qb.setTables(Tables.CALENDAR_CACHE);
@@ -4917,6 +4925,7 @@ public class CalendarProvider2 extends SQLiteContentProvider implements OnAccoun
     private static final int ENTERPRISE_INSTANCES_BY_DAY = 38;
     private static final int ENTERPRISE_INSTANCES_SEARCH = 39;
     private static final int ENTERPRISE_INSTANCES_SEARCH_BY_DAY = 40;
+    private static final int CALENDAR_META_DATA = 41;
 
     private static final UriMatcher sUriMatcher = new UriMatcher(UriMatcher.NO_MATCH);
     private static final HashMap<String, String> sInstancesProjectionMap;
@@ -4982,6 +4991,7 @@ public class CalendarProvider2 extends SQLiteContentProvider implements OnAccoun
                 ENTERPRISE_INSTANCES_SEARCH);
         sUriMatcher.addURI(CalendarContract.AUTHORITY, "enterprise/instances/searchbyday/*/*/*",
                 ENTERPRISE_INSTANCES_SEARCH_BY_DAY);
+        sUriMatcher.addURI(CalendarContract.AUTHORITY, "calendar_meta_data", CALENDAR_META_DATA);
 
         /** Contains just BaseColumns._COUNT */
         sCountProjectionMap = new HashMap<String, String>();
@@ -5082,6 +5092,12 @@ public class CalendarProvider2 extends SQLiteContentProvider implements OnAccoun
         sEventsProjectionMap.put(Events.UID_2445, Events.UID_2445);
         sEventsProjectionMap.put(Events.DELETED, Events.DELETED);
         sEventsProjectionMap.put(Events._SYNC_ID, Events._SYNC_ID);
+        sEventsProjectionMap.put("last_modified", "last_modified");
+        sEventsProjectionMap.put("relation_app", "relation_app");
+        sEventsProjectionMap.put("relation_id", "relation_id");
+        sEventsProjectionMap.put("star_status", "star_status");
+        sEventsProjectionMap.put("clear_rule", "clear_rule");
+        sEventsProjectionMap.put("calendar_sync_id", "calendar_sync_id");
 
         // Put the shared items into the Attendees, Reminders projection map
         sAttendeesProjectionMap = new HashMap<String, String>(sEventsProjectionMap);

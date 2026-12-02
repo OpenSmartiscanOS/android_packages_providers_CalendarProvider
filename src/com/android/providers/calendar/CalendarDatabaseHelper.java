@@ -74,7 +74,7 @@ import java.util.TimeZone;
     // 5xx for JB MR1
     // 6xx for K
     // Bump this to the next hundred at each major release.
-    static final int DATABASE_VERSION = 601;
+    static final int DATABASE_VERSION = 603;
 
     private static final int PRE_FROYO_SYNC_STATE_VERSION = 3;
 
@@ -524,6 +524,11 @@ import java.util.TimeZone;
                 CalendarContract.Events._SYNC_ID + " TEXT," +
                 CalendarContract.Events.DIRTY + " INTEGER," +
                 CalendarContract.Events.MUTATORS + " TEXT," +
+                "last_modified INTEGER DEFAULT 0," +
+                "relation_app TEXT," +
+                "relation_id INTEGER DEFAULT 0," +
+                "star_status INTEGER DEFAULT 0," +
+                "clear_rule TEXT," +
                 CalendarContract.Events.LAST_SYNCED + " INTEGER DEFAULT 0," +
                 CalendarContract.Events.CALENDAR_ID + " INTEGER NOT NULL," +
                 CalendarContract.Events.TITLE + " TEXT," +
@@ -1416,6 +1421,21 @@ import java.util.TimeZone;
                 // There are no table changes in 601, but recreating the events view is required
                 createEventsView = true;
                 oldVersion = 601;
+            }
+            if (oldVersion < 602) {
+                // Smartisan compatibility: CalendarSmartisan reads and writes Events.last_modified.
+                db.execSQL("ALTER TABLE Events ADD COLUMN last_modified INTEGER DEFAULT 0;");
+                createEventsView = true;
+                oldVersion = 602;
+            }
+            if (oldVersion < 603) {
+                // Smartisan event metadata used by relation links, starring, and cleanup rules.
+                db.execSQL("ALTER TABLE Events ADD COLUMN relation_app TEXT;");
+                db.execSQL("ALTER TABLE Events ADD COLUMN relation_id INTEGER DEFAULT 0;");
+                db.execSQL("ALTER TABLE Events ADD COLUMN star_status INTEGER DEFAULT 0;");
+                db.execSQL("ALTER TABLE Events ADD COLUMN clear_rule TEXT;");
+                createEventsView = true;
+                oldVersion = 603;
             }
 
             if (createEventsView) {
@@ -3222,6 +3242,11 @@ import java.util.TimeZone;
                 + " AS " + CalendarContract.Events.DIRTY + ","
                 + Tables.EVENTS + "." + Events.MUTATORS
                 + " AS " + Events.MUTATORS + ","
+                + Tables.EVENTS + ".last_modified AS last_modified,"
+                + Tables.EVENTS + ".relation_app AS relation_app,"
+                + Tables.EVENTS + ".relation_id AS relation_id,"
+                + Tables.EVENTS + ".star_status AS star_status,"
+                + Tables.EVENTS + ".clear_rule AS clear_rule,"
                 + CalendarContract.Events.LAST_SYNCED + ","
                 + Tables.CALENDARS + "." + Calendars.ACCOUNT_NAME
                 + " AS " + CalendarContract.Events.ACCOUNT_NAME + ","
@@ -3253,6 +3278,7 @@ import java.util.TimeZone;
                 + Calendars.CAL_SYNC9 + ","
                 + Calendars.CAL_SYNC10 + ","
                 + Calendars.OWNER_ACCOUNT + ","
+                + Tables.CALENDARS + "." + Calendars._SYNC_ID + " AS calendar_sync_id,"
                 + Calendars.SYNC_EVENTS  + ","
                 + "ifnull(" + Events.EVENT_COLOR + "," + Calendars.CALENDAR_COLOR + ") AS "
                 + Events.DISPLAY_COLOR
